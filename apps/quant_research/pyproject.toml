@@ -3,7 +3,9 @@ name = "lianghua-quant-research"
 version = "0.1.0"
 description = "Personal small-capital A-share daily quant research MVP"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+  "pandas>=2.0.0",
+]
 
 [project.optional-dependencies]
 dev = [

@@ -12,6 +12,7 @@
 """
 
 from datetime import date
+from types import MappingProxyType
 
 import pytest
 
@@ -158,6 +159,30 @@ def test_strategy_definition_params_are_immutable():
 
     with pytest.raises(TypeError):
         strategy.params["short_window"] = 10
+
+
+def test_strategy_definition_nested_params_are_immutable():
+    """嵌套参数也不能被修改，避免回测参数被事后悄悄改变。"""
+    strategy = StrategyDefinition(
+        strategy_id="nested_params_v1",
+        name="嵌套参数策略",
+        strategy_type="trend",
+        version="1.0.0",
+        hypothesis="复杂参数也必须可追溯",
+        status="implemented",
+        params={
+            "windows": [5, 20],
+            "risk": {"max_position": 0.5, "filters": ["volume", "trend"]},
+        },
+    )
+
+    assert isinstance(strategy.params["risk"], MappingProxyType)
+    assert strategy.params["windows"] == (5, 20)
+    assert strategy.params["risk"]["filters"] == ("volume", "trend")
+    with pytest.raises(TypeError):
+        strategy.params["risk"]["max_position"] = 0.8
+    with pytest.raises(TypeError):
+        strategy.params["windows"][0] = 10
 
 
 def test_backtest_summary_rejects_end_date_before_start_date():
